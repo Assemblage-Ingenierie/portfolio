@@ -87,8 +87,9 @@ export default function ProjetView({ projet, isPrint }: Props) {
 
   async function handleTemplateChange(newTemplate: TemplateChoice) {
     setTemplate(newTemplate);
-    // Dev est une variante UI de Manuel, non persistée dans Airtable.
-    if (newTemplate === 'Dev') return;
+    // Str-Env et Dev sont tous deux des options du champ Airtable « Template » :
+    // le choix est persisté dans les deux cas (avant, Dev n'était pas écrit et
+    // une fiche explicitement en Str-Env y revenait à chaque ouverture).
     try {
       await authedFetch(`/api/projet/${projet.slug}/fields`, {
         method: 'PATCH',

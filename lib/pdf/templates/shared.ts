@@ -422,13 +422,17 @@ function splitCsv(v: string | undefined): string[] {
 /** Collapse "AMO ENV" / "AMO DEV" → "AMO" dans une liste de Mission AI.
  *  Si l'une de ces deux valeurs (ou les deux) est présente, on les retire
  *  et on insère un seul "AMO" à leur place (en préservant l'ordre relatif).
- *  Les autres valeurs (ex. "MOE", "OPC") passent inchangées. */
+ *  Les autres valeurs (ex. "MOE", "OPC") passent inchangées.
+ *  Comparaison insensible à la casse : les options Airtable sont en
+ *  minuscules depuis 2026 (`amo env`, `amo dev`). Le "AMO" inséré reprend la
+ *  casse de la première valeur rencontrée (`amo env` → `amo`). */
 function collapseAmoMissionAi(values: string[]): string[] {
   const out: string[] = [];
   let amoInserted = false;
   for (const v of values) {
-    if (v === 'AMO ENV' || v === 'AMO DEV') {
-      if (!amoInserted) { out.push('AMO'); amoInserted = true; }
+    const m = /^\s*(amo)\s+(env|dev)\s*$/i.exec(v);
+    if (m) {
+      if (!amoInserted) { out.push(m[1]); amoInserted = true; }
       continue;
     }
     out.push(v);
